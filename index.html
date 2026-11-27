@@ -24,7 +24,6 @@
       <button class="nav-btn" data-view="timeline">📅 Timeline</button>
       <button class="nav-btn" data-view="catalog">🥕 Crops</button>
       <button class="nav-btn" data-view="beds">📍 Beds</button>
-      <button class="nav-btn" data-view="history">📜 History</button>
       <button class="nav-btn" data-view="settings">⚙️ Settings</button>
     </nav>
 
@@ -141,7 +140,7 @@
     <section id="view-catalog" class="view-section">
       <div class="card">
         <div class="card-header">
-          <div class="card-title">🥕 Crop & Variety Catalog (<span id="catalog-results-count">239 varieties</span>)</div>
+          <div class="card-title">🥕 Crop & Variety Catalog (<span id="catalog-results-count">104 varieties</span>)</div>
           <button class="btn btn-primary btn-sm" onclick="openAddCropModal()">
             ➕ New Crop
           </button>
@@ -183,111 +182,7 @@
       </div>
     </section>
 
-    <!-- 5. HISTORICAL LOGS & ANALYTICS -->
-    <section id="view-history" class="view-section">
-      <div class="card">
-        <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
-          <div class="card-title">📜 Historical Lifecycle Records</div>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <span class="badge badge-secondary" id="history-count-badge">3,264 records</span>
-            <button class="btn btn-secondary btn-sm" id="btn-toggle-advanced-filter" onclick="toggleAdvancedHistoryFilter()">
-              ⚡ Full Filters
-            </button>
-          </div>
-        </div>
-
-        <!-- Quick Filter Year & Type Pills -->
-        <div style="display:flex; flex-direction:column; gap:6px; margin-bottom: 12px;">
-          <!-- Year Quick Pills -->
-          <div class="filter-pills-row" id="history-year-pills">
-            <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700; align-self:center; margin-right:4px;">YEAR:</span>
-            <button class="pill-btn active" data-year="all" onclick="setHistoryYearFilter('all')">All Years</button>
-            <button class="pill-btn" data-year="2026" onclick="setHistoryYearFilter('2026')">2026</button>
-            <button class="pill-btn" data-year="2025" onclick="setHistoryYearFilter('2025')">2025</button>
-            <button class="pill-btn" data-year="2024" onclick="setHistoryYearFilter('2024')">2024</button>
-            <button class="pill-btn" data-year="2023" onclick="setHistoryYearFilter('2023')">2023</button>
-          </div>
-
-          <!-- Type Quick Pills -->
-          <div class="filter-pills-row" id="history-type-pills">
-            <span style="font-size:0.75rem; color:var(--text-muted); font-weight:700; align-self:center; margin-right:4px;">TYPE:</span>
-            <button class="pill-btn active" data-type="all" onclick="setHistoryTypeFilter('all')">All Events</button>
-            <button class="pill-btn" data-type="sow" onclick="setHistoryTypeFilter('sow')">🌱 Sowed</button>
-            <button class="pill-btn" data-type="plant" onclick="setHistoryTypeFilter('plant')">🌿 Planted</button>
-            <button class="pill-btn" data-type="harvest" onclick="setHistoryTypeFilter('harvest')">🧺 Harvested</button>
-          </div>
-        </div>
-
-        <!-- Quick Search Bar -->
-        <div class="search-filter-bar" style="margin-bottom: 12px;">
-          <div class="search-input-wrapper">
-            <span class="search-icon">🔍</span>
-            <input type="text" id="history-search-input" class="search-input" placeholder="Search crops, varieties, beds, or notes (e.g. Garlic, Music, 50)...">
-          </div>
-        </div>
-
-        <!-- Collapsible Full / Advanced Filters Panel -->
-        <div id="history-advanced-panel" class="advanced-filter-panel">
-          <div class="card-title" style="font-size:0.95rem; margin-bottom:12px;">🔍 Full Filter Options</div>
-          <div class="filter-grid-layout">
-            <div class="form-group">
-              <label class="form-label">Category</label>
-              <select id="adv-category-filter" class="form-select" onchange="applyAdvancedHistoryFilter()">
-                <option value="all">All Categories</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Specific Year</label>
-              <select id="adv-year-filter" class="form-select" onchange="applyAdvancedHistoryFilter()">
-                <option value="all">All Historical Years</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Garden Bed / Row</label>
-              <input type="text" id="adv-bed-filter" class="form-input" placeholder="e.g. G1, 50, Garlic" oninput="applyAdvancedHistoryFilter()">
-            </div>
-            <div class="form-group">
-              <label class="form-label">Date From</label>
-              <input type="date" id="adv-date-from" class="form-input" onchange="applyAdvancedHistoryFilter()">
-            </div>
-            <div class="form-group">
-              <label class="form-label">Date To</label>
-              <input type="date" id="adv-date-to" class="form-input" onchange="applyAdvancedHistoryFilter()">
-            </div>
-          </div>
-          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
-            <button class="btn btn-secondary btn-sm" onclick="resetHistoryFilters()">Reset All Filters</button>
-          </div>
-        </div>
-
-        <!-- Mobile History Cards (<768px) -->
-        <div id="history-cards-container" class="history-cards-container">
-          <!-- Populated by script.js -->
-        </div>
-
-        <!-- Desktop History Table (>=768px) -->
-        <div class="history-desktop-table">
-          <table class="timeline-table" style="min-width: 700px;">
-            <thead>
-              <tr>
-                <th style="text-align: left; width: 110px;">Date</th>
-                <th style="width: 100px;">Type</th>
-                <th style="text-align: left;">Vegetable & Variety</th>
-                <th style="text-align: left;">Category</th>
-                <th style="width: 100px;">Bed / Row</th>
-                <th style="width: 80px;">Qty</th>
-                <th style="text-align: left;">Notes</th>
-              </tr>
-            </thead>
-            <tbody id="history-table-body">
-              <!-- Populated by script.js -->
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 6. SETTINGS & GOOGLE SHEETS SYNC -->
+    <!-- 5. SETTINGS & GOOGLE SHEETS SYNC -->
     <section id="view-settings" class="view-section">
       <div class="card">
         <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
@@ -391,10 +286,6 @@
     <button class="mob-nav-btn" data-view="beds">
       <span class="icon">📍</span>
       <span>Beds</span>
-    </button>
-    <button class="mob-nav-btn" data-view="history">
-      <span class="icon">📜</span>
-      <span>History</span>
     </button>
     <button class="mob-nav-btn" data-view="settings">
       <span class="icon">⚙️</span>
@@ -616,7 +507,6 @@
 
   <!-- Scripts -->
   <script src="./data/catalog.js"></script>
-  <script src="./data/history.js"></script>
   <script src="./script.js"></script>
 </body>
 </html>

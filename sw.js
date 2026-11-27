@@ -1,12 +1,11 @@
-const CACHE_NAME = 'farm-tracker-v1';
+const CACHE_NAME = 'farm-tracker-v2';
 const ASSETS = [
   './',
   './index.html',
   './style.css',
   './script.js',
   './manifest.json',
-  './data/catalog.js',
-  './data/history.js'
+  './data/catalog.js'
 ];
 
 self.addEventListener('install', (e) => {
