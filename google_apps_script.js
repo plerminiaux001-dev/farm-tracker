@@ -69,11 +69,20 @@ function doPost(e) {
         });
       }
 
-      // 2. Sync Plans
-      if (payload.plans && payload.plans.length > 0) {
-        var planSheet = getOrCreateSheet(ss, 'Planting Plans', ['Plan ID', 'Crop ID', 'Category', 'Vegetable', 'Variety', 'Sow Type', 'Indoor Sow Date', 'Plant Date', 'Harvest Start', 'Harvest End', 'Bed/Row', 'Target Qty', 'Status', 'Updated At']);
+      // 2. Sync Plans (Planned vs. Actual)
+      if (payload.plans) {
+        var planHeaders = [
+          'Plan ID', 'Crop ID', 'Category', 'Vegetable', 'Variety', 'Sow Type',
+          'Planned Indoor Sow', 'Planned Plant Date', 'Planned Harvest Start',
+          'Projected Indoor Sow', 'Projected Plant Date', 'Projected Harvest Start', 'Harvest End',
+          'Actual Sow Date', 'Actual Plant Date', 'First Harvest Date', 'Finished Date',
+          'Harvest Count', 'Total Harvest Weight (lbs)',
+          'Bed/Row', 'Target Qty', 'Status', 'Notes', 'Updated At'
+        ];
+        var planSheet = getOrCreateSheet(ss, 'Planting Plans', planHeaders);
         planSheet.clearContents();
-        planSheet.appendRow(['Plan ID', 'Crop ID', 'Category', 'Vegetable', 'Variety', 'Sow Type', 'Indoor Sow Date', 'Plant Date', 'Harvest Start', 'Harvest End', 'Bed/Row', 'Target Qty', 'Status', 'Updated At']);
+        planSheet.appendRow(planHeaders);
+        planSheet.getRange(1, 1, 1, planHeaders.length).setFontWeight('bold').setBackground('#E2F0D9');
         payload.plans.forEach(function(plan) {
           planSheet.appendRow([
             plan.id || Utilities.getUuid(),
@@ -82,24 +91,43 @@ function doPost(e) {
             plan.vegetable || '',
             plan.variety || '',
             plan.sow_type || 'indoor',
+            plan.planned_indoor_sow_date || plan.indoor_sow_date || '',
+            plan.planned_plant_date || plan.plant_date || '',
+            plan.planned_harvest_start || plan.harvest_start || '',
             plan.indoor_sow_date || '',
             plan.plant_date || '',
             plan.harvest_start || '',
             plan.harvest_end || '',
+            plan.actual_sow_date || '',
+            plan.actual_plant_date || '',
+            plan.first_harvest_date || '',
+            plan.finished_date || '',
+            plan.harvest_count || 0,
+            plan.total_harvest_weight || 0,
             plan.row_bed || '',
             plan.target_quantity || 0,
             plan.status || 'planned',
+            plan.notes || '',
             new Date()
           ]);
         });
       }
 
-      // 3. Sync User Logs
+      // 3. Sync User Logs (deduplicated/updated by Log ID)
       if (payload.logs && payload.logs.length > 0) {
-        var logSheet = getOrCreateSheet(ss, 'Logs', ['Log ID', 'Date', 'Lifecycle Type', 'Category', 'Vegetable', 'Variety', 'Bed/Row', 'Quantity', 'Weight (lbs)', 'Notes', 'Plant ID', 'Logged At']);
+        var logHeaders = ['Log ID', 'Plan ID', 'Date', 'Lifecycle Type', 'Category', 'Vegetable', 'Variety', 'Bed/Row', 'Quantity', 'Weight (lbs)', 'Notes', 'Plant ID', 'Logged At'];
+        var logSheet = getOrCreateSheet(ss, 'Logs', logHeaders);
+        var existingLogs = logSheet.getDataRange().getValues();
+        var logRowIndexById = {};
+        for (var r = 1; r < existingLogs.length; r++) {
+          var existingId = String(existingLogs[r][0] || '');
+          if (existingId) logRowIndexById[existingId] = r + 1; // 1-based sheet row
+        }
         payload.logs.forEach(function(l) {
-          logSheet.appendRow([
-            l.id || Utilities.getUuid(),
+          var logId = String(l.id || Utilities.getUuid());
+          var rowVals = [
+            logId,
+            l.plan_id || '',
             l.date || '',
             l.lifecycle_type || '',
             l.category || '',
@@ -111,7 +139,13 @@ function doPost(e) {
             l.notes || '',
             l.plant_id || '',
             new Date()
-          ]);
+          ];
+          if (logRowIndexById[logId]) {
+            logSheet.getRange(logRowIndexById[logId], 1, 1, rowVals.length).setValues([rowVals]);
+          } else {
+            logSheet.appendRow(rowVals);
+            logRowIndexById[logId] = logSheet.getLastRow();
+          }
         });
       }
 
@@ -151,8 +185,15 @@ function getOrCreateSheet(ss, name, headers) {
 
 function initSheets(ss) {
   getOrCreateSheet(ss, 'Crops', ['ID', 'Category', 'Vegetable', 'Variety', 'POS Description', 'Sow Method', 'DTM', 'Spacing (in)', 'Updated At']);
-  getOrCreateSheet(ss, 'Planting Plans', ['Plan ID', 'Crop ID', 'Category', 'Vegetable', 'Variety', 'Sow Type', 'Indoor Sow Date', 'Plant Date', 'Harvest Start', 'Harvest End', 'Bed/Row', 'Target Qty', 'Status', 'Updated At']);
-  getOrCreateSheet(ss, 'Logs', ['Log ID', 'Date', 'Lifecycle Type', 'Category', 'Vegetable', 'Variety', 'Bed/Row', 'Quantity', 'Weight (lbs)', 'Notes', 'Plant ID', 'Logged At']);
+  getOrCreateSheet(ss, 'Planting Plans', [
+    'Plan ID', 'Crop ID', 'Category', 'Vegetable', 'Variety', 'Sow Type',
+    'Planned Indoor Sow', 'Planned Plant Date', 'Planned Harvest Start',
+    'Projected Indoor Sow', 'Projected Plant Date', 'Projected Harvest Start', 'Harvest End',
+    'Actual Sow Date', 'Actual Plant Date', 'First Harvest Date', 'Finished Date',
+    'Harvest Count', 'Total Harvest Weight (lbs)',
+    'Bed/Row', 'Target Qty', 'Status', 'Notes', 'Updated At'
+  ]);
+  getOrCreateSheet(ss, 'Logs', ['Log ID', 'Plan ID', 'Date', 'Lifecycle Type', 'Category', 'Vegetable', 'Variety', 'Bed/Row', 'Quantity', 'Weight (lbs)', 'Notes', 'Plant ID', 'Logged At']);
   getOrCreateSheet(ss, 'Settings', ['Key', 'Value', 'Updated At']);
 }
 

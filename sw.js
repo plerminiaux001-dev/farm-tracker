@@ -1,4 +1,4 @@
-const CACHE_NAME = 'farm-tracker-v2';
+const CACHE_NAME = 'farm-tracker-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -28,10 +28,18 @@ self.addEventListener('activate', (e) => {
   self.clients.claim();
 });
 
+// Network-first with offline cache fallback so app updates show immediately
 self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
   e.respondWith(
-    caches.match(e.request).then((res) => {
-      return res || fetch(e.request).catch(() => caches.match('./index.html'));
-    })
+    fetch(e.request)
+      .then((networkRes) => {
+        if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
+          const copy = networkRes.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy));
+        }
+        return networkRes;
+      })
+      .catch(() => caches.match(e.request).then((res) => res || caches.match('./index.html')))
   );
 });

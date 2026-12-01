@@ -20,15 +20,18 @@
 
     <!-- Desktop Navigation Tabs -->
     <nav class="desktop-nav">
-      <button class="nav-btn active" data-view="tasks">📋 Tasks</button>
+      <button class="nav-btn active" data-view="tasks">📋 Plans</button>
       <button class="nav-btn" data-view="timeline">📅 Timeline</button>
+      <button class="nav-btn" data-view="logs">📝 Log</button>
       <button class="nav-btn" data-view="catalog">🥕 Crops</button>
-      <button class="nav-btn" data-view="beds">📍 Beds</button>
       <button class="nav-btn" data-view="settings">⚙️ Settings</button>
     </nav>
 
     <!-- Header Actions -->
     <div class="header-actions">
+      <button class="btn btn-primary btn-sm" onclick="openAddPlanModal()" title="Create a new planting plan">
+        ➕ Plan
+      </button>
       <button class="btn btn-secondary btn-sm" onclick="syncWithGoogleSheets()" title="Sync with Google Sheets">
         ☁️ Sync
       </button>
@@ -48,11 +51,11 @@
         <span class="stat-val" id="stat-due-tasks">0</span>
       </div>
       <div class="stat-box blue">
-        <span class="stat-label">In-Ground Crops</span>
+        <span class="stat-label">In-Ground / Harvesting</span>
         <span class="stat-val" id="stat-active-crops">0</span>
       </div>
       <div class="stat-box amber">
-        <span class="stat-label">Total Active Plans</span>
+        <span class="stat-label">Active Plans</span>
         <span class="stat-val" id="stat-total-plans">0</span>
       </div>
       <div class="stat-box purple">
@@ -61,22 +64,62 @@
       </div>
     </section>
 
-    <!-- 1. TASKS & DASHBOARD VIEW -->
+    <!-- 1. PLANTING PLANS & BEDS VIEW -->
     <section id="view-tasks" class="view-section active">
       <div class="card">
-        <div class="card-header">
-          <div class="card-title">📋 Seasonal Planting Schedule & Action Items</div>
-          <button class="btn btn-primary btn-sm" onclick="switchView('catalog')">
-            ➕ Add Crop Plan
-          </button>
+        <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
+          <div class="card-title">📋 Planting Plans &amp; Beds</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <!-- View Mode Switcher: Table / Cards / By Bed -->
+            <div class="view-toggle-bar">
+              <button class="toggle-opt-btn active" id="btn-plans-table" onclick="setPlansViewMode('table')">
+                📊 Table
+              </button>
+              <button class="toggle-opt-btn" id="btn-plans-cards" onclick="setPlansViewMode('cards')">
+                🃏 Cards
+              </button>
+              <button class="toggle-opt-btn" id="btn-plans-beds" onclick="setPlansViewMode('beds')">
+                📍 By Bed
+              </button>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-add-bed-inline" style="display:none;" onclick="openAddBedModal()">
+              ➕ Add Bed
+            </button>
+            <button class="btn btn-primary btn-sm" onclick="openAddPlanModal()">
+              ➕ Add Plan
+            </button>
+          </div>
         </div>
-        <div id="tasks-container" class="task-grid">
+
+        <!-- Stage Filter Pills (shared across Table, Cards, and By Bed) -->
+        <div class="stage-filter-bar" id="tasks-stage-filters">
+          <button class="stage-pill active" data-stage="active" onclick="setTasksStageFilter('active')">Active</button>
+          <button class="stage-pill" data-stage="planned" onclick="setTasksStageFilter('planned')">Planned</button>
+          <button class="stage-pill" data-stage="sowed" onclick="setTasksStageFilter('sowed')">Sowed</button>
+          <button class="stage-pill" data-stage="in_ground" onclick="setTasksStageFilter('in_ground')">In Ground</button>
+          <button class="stage-pill" data-stage="harvesting" onclick="setTasksStageFilter('harvesting')">Harvesting</button>
+          <button class="stage-pill" data-stage="finished" onclick="setTasksStageFilter('finished')">Finished</button>
+          <button class="stage-pill" data-stage="all" onclick="setTasksStageFilter('all')">All</button>
+        </div>
+
+        <!-- Table Mode -->
+        <div id="plans-table-container" class="plans-table-wrap">
+          <!-- Populated by script.js -->
+        </div>
+
+        <!-- Streamlined Cards Mode -->
+        <div id="tasks-container" class="task-grid" style="display:none;">
+          <!-- Populated by script.js -->
+        </div>
+
+        <!-- By Bed Mode -->
+        <div id="beds-container" class="beds-grid" style="display:none;">
           <!-- Populated by script.js -->
         </div>
       </div>
     </section>
 
-        <!-- 2. TIMELINE / GANTT VIEW -->
+    <!-- 2. TIMELINE / GANTT VIEW -->
     <section id="view-timeline" class="view-section">
       <div class="card">
         <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
@@ -93,27 +136,31 @@
 
             <!-- View Mode Switcher -->
             <div class="view-toggle-bar">
-              <button class="toggle-opt-btn active" id="btn-timeline-cards" onclick="setTimelineViewMode('cards')">
-                📱 Schedule Cards
-              </button>
-              <button class="toggle-opt-btn" id="btn-timeline-gantt" onclick="setTimelineViewMode('gantt')">
+              <button class="toggle-opt-btn active" id="btn-timeline-gantt" onclick="setTimelineViewMode('gantt')">
                 📊 12-Mo Gantt
               </button>
+              <button class="toggle-opt-btn" id="btn-timeline-cards" onclick="setTimelineViewMode('cards')">
+                📋 Compact Rows
+              </button>
             </div>
+
+            <button class="btn btn-primary btn-sm" onclick="openAddPlanModal()">
+              ➕ Add Plan
+            </button>
           </div>
         </div>
 
-        <!-- Schedule Milestone Cards (Mobile Friendly) -->
-        <div id="timeline-cards-container" class="schedule-cards-grid">
+        <!-- Compact Schedule Rows -->
+        <div id="timeline-cards-container" class="plans-table-wrap" style="display: none; margin-top: 8px;">
           <!-- Populated by script.js -->
         </div>
 
-        <!-- 12-Month Gantt Chart (Desktop / Overview) -->
-        <div id="timeline-gantt-container" class="timeline-table-container" style="display: none; margin-top: 14px;">
+        <!-- 12-Month Compact Gantt Chart -->
+        <div id="timeline-gantt-container" class="timeline-table-container compact-gantt" style="margin-top: 8px;">
           <table class="timeline-table">
             <thead>
               <tr>
-                <th style="text-align: left; width: 220px;">Crop & Variety</th>
+                <th style="text-align: left; width: 230px;">Crop &amp; Bed</th>
                 <th>Jan</th>
                 <th>Feb</th>
                 <th>Mar</th>
@@ -136,7 +183,39 @@
       </div>
     </section>
 
-    <!-- 3. CROPS & VARIETIES CATALOG -->
+    <!-- 3. ACTIVITY LOG VIEW -->
+    <section id="view-logs" class="view-section">
+      <div class="card">
+        <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
+          <div class="card-title">📝 Activity Log (<span id="logs-results-count">0 entries</span>)</div>
+          <div id="logs-harvest-summary" class="log-summary-pill"></div>
+        </div>
+
+        <div class="search-filter-bar">
+          <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="logs-search-input" class="search-input" placeholder="Search crop, variety, or notes...">
+          </div>
+          <select id="logs-type-filter" class="filter-select">
+            <option value="all">All Events</option>
+            <option value="sow">🌱 Sowed</option>
+            <option value="plant">🌿 Planted / Direct Sowed</option>
+            <option value="harvest">🧺 Harvested</option>
+            <option value="note">📝 Note / Care</option>
+            <option value="finish">🏁 Finished</option>
+          </select>
+          <select id="logs-bed-filter" class="filter-select">
+            <option value="all">All Beds</option>
+          </select>
+        </div>
+
+        <div id="logs-container" class="activity-log-list">
+          <!-- Populated by script.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. CROPS & VARIETIES CATALOG -->
     <section id="view-catalog" class="view-section">
       <div class="card">
         <div class="card-header">
@@ -157,26 +236,6 @@
         </div>
 
         <div id="catalog-grid" class="catalog-grid">
-          <!-- Populated by script.js -->
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. BEDS & FIELD VIEW -->
-    <section id="view-beds" class="view-section">
-      <div class="card">
-        <div class="card-header" style="flex-wrap: wrap; gap: 10px;">
-          <div class="card-title">📍 Garden Beds & Rows (<span id="beds-count-badge">0 beds</span>)</div>
-          <div style="display:flex; gap:8px; align-items:center;">
-            <button class="btn btn-primary btn-sm" onclick="openAddBedModal()">
-              ➕ Add Bed
-            </button>
-            <button class="btn btn-secondary btn-sm" onclick="switchView('settings')" title="Manage all settings">
-              ⚙️ Settings
-            </button>
-          </div>
-        </div>
-        <div id="beds-container" class="beds-grid">
           <!-- Populated by script.js -->
         </div>
       </div>
@@ -273,19 +332,19 @@
   <nav class="mobile-nav">
     <button class="mob-nav-btn active" data-view="tasks">
       <span class="icon">📋</span>
-      <span>Tasks</span>
+      <span>Plans</span>
     </button>
     <button class="mob-nav-btn" data-view="timeline">
       <span class="icon">📅</span>
       <span>Timeline</span>
     </button>
+    <button class="mob-nav-btn" data-view="logs">
+      <span class="icon">📝</span>
+      <span>Log</span>
+    </button>
     <button class="mob-nav-btn" data-view="catalog">
       <span class="icon">🥕</span>
       <span>Crops</span>
-    </button>
-    <button class="mob-nav-btn" data-view="beds">
-      <span class="icon">📍</span>
-      <span>Beds</span>
     </button>
     <button class="mob-nav-btn" data-view="settings">
       <span class="icon">⚙️</span>
@@ -293,46 +352,56 @@
     </button>
   </nav>
 
-  <!-- Quick Action / Log Modal -->
+  <!-- Quick Action / Record Actual Log Modal -->
   <div id="quick-log-modal" class="modal-overlay">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div class="modal-title" id="log-crop-title">Log Action</div>
+        <div class="modal-title" id="log-crop-title">Record Activity</div>
         <button class="modal-close" onclick="closeModals()">✕</button>
       </div>
       <div class="modal-body">
         <input type="hidden" id="log-plan-id">
+        <input type="hidden" id="log-edit-id">
         
         <div class="form-group">
-          <label class="form-label">Lifecycle Action</label>
-          <select id="log-type" class="form-select">
-            <option value="sow">🌱 Sowed Seeds</option>
-            <option value="plant">🌿 Planted Out / Transplanted</option>
-            <option value="harvest">🧺 Harvested</option>
+          <label class="form-label">Event Type</label>
+          <select id="log-type" class="form-select" onchange="updateLogModalFields()">
+            <option value="sow">🌱 Sowed Indoors</option>
+            <option value="plant">🌿 Planted Out / Direct Sowed</option>
+            <option value="harvest">🧺 Logged Harvest</option>
+            <option value="note">📝 Note / Care (Germination, Pests, etc.)</option>
+            <option value="finish">🏁 Finished / Cleared Crop</option>
           </select>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label">Date</label>
+            <label class="form-label">Actual Date</label>
             <input type="date" id="log-date" class="form-input">
           </div>
-          <div class="form-group">
-            <label class="form-label">Quantity / Count</label>
-            <input type="number" id="log-qty" class="form-input" value="1">
+          <div class="form-group" id="log-group-qty">
+            <label class="form-label" id="log-qty-label">Quantity / Count</label>
+            <input type="number" id="log-qty" class="form-input" value="1" min="0">
           </div>
         </div>
 
-        <div class="form-row">
-          <div class="form-group">
+        <div class="form-row" id="log-row-weight-bed">
+          <div class="form-group" id="log-group-weight">
             <label class="form-label">Weight (lbs)</label>
-            <input type="number" id="log-weight" step="0.1" class="form-input" value="0">
+            <input type="number" id="log-weight" step="0.1" min="0" class="form-input" value="0">
           </div>
-          <div class="form-group">
+          <div class="form-group" id="log-group-bed">
             <label class="form-label">Garden Bed / Row</label>
-            <input type="text" id="log-bed" class="form-input" placeholder="e.g. Bed 3">
+            <select id="log-bed" class="form-select">
+              <!-- Populated dynamically -->
+            </select>
           </div>
         </div>
+
+        <label class="checkbox-row" id="log-recalc-wrapper">
+          <input type="checkbox" id="log-recalc-dates" checked>
+          <span>Recalculate upcoming projected dates from this actual date (keeps original plan for comparison)</span>
+        </label>
 
         <div class="form-group">
           <label class="form-label">Notes & Observations</label>
@@ -341,74 +410,145 @@
       </div>
       <div class="modal-footer">
         <button class="btn btn-secondary" onclick="closeModals()">Cancel</button>
-        <button class="btn btn-primary" onclick="submitQuickLog()">Save Log</button>
+        <button class="btn btn-primary" id="log-submit-btn" onclick="submitQuickLog()">Save Activity</button>
       </div>
     </div>
   </div>
 
-  <!-- Add Plan Modal -->
+  <!-- Add / Edit Planting Plan Modal -->
   <div id="add-plan-modal" class="modal-overlay">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div class="modal-title" id="plan-modal-title">Plan Sowing</div>
+        <div class="modal-title" id="plan-modal-title">New Planting Plan</div>
         <button class="modal-close" onclick="closeModals()">✕</button>
       </div>
       <div class="modal-body">
+        <input type="hidden" id="plan-modal-plan-id">
         <input type="hidden" id="plan-modal-crop-id">
 
-        <div class="form-group">
-          <label class="form-label">Sowing Method</label>
-          <select id="plan-modal-type" class="form-select">
-            <option value="indoor">Indoor Seed Starting</option>
-            <option value="direct">Direct Sowing Outside</option>
-          </select>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Indoor Sow Date</label>
-            <input type="date" id="plan-modal-indoor-date" class="form-input">
+        <!-- Searchable Crop Picker -->
+        <div class="form-group" id="plan-crop-picker-group">
+          <label class="form-label">Crop & Variety *</label>
+          <div id="plan-selected-crop-pill" class="selected-crop-pill" style="display:none;">
+            <span id="plan-selected-crop-text"></span>
+            <button type="button" class="btn btn-secondary btn-sm" id="plan-change-crop-btn" onclick="clearPlanSelectedCrop()" style="min-height:28px; padding:2px 10px;">Change</button>
           </div>
-          <div class="form-group">
-            <label class="form-label">Plant Out / Direct Sow</label>
-            <input type="date" id="plan-modal-plant-date" class="form-input">
+          <div id="plan-crop-search-wrap" class="crop-picker-wrap">
+            <input type="text" id="plan-crop-search" class="form-input" placeholder="Search crop or variety (e.g. Sungold, Belstar, Carrots)..." autocomplete="off">
+            <div id="plan-crop-results" class="crop-picker-results" style="display:none;"></div>
           </div>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label">Expected Harvest Date</label>
+            <label class="form-label">Sowing Method</label>
+            <select id="plan-modal-type" class="form-select" onchange="onPlanMethodChange()">
+              <option value="indoor">Indoor Seed Starting</option>
+              <option value="direct">Direct Sowing Outside</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Assigned Bed / Row</label>
+            <select id="plan-modal-bed" class="form-select" onchange="updatePlanCapacityCalculator()">
+              <!-- Populated dynamically -->
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group" id="plan-group-indoor-date">
+            <label class="form-label">Planned Indoor Sow</label>
+            <input type="date" id="plan-modal-indoor-date" class="form-input" onchange="onPlanIndoorDateChange()">
+          </div>
+          <div class="form-group" id="plan-group-plant-date">
+            <label class="form-label" id="plan-plant-date-label">Planned Transplant Out</label>
+            <input type="date" id="plan-modal-plant-date" class="form-input" onchange="onPlanPlantDateChange()">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Expected First Harvest</label>
             <input type="date" id="plan-modal-harvest-date" class="form-input">
           </div>
           <div class="form-group">
             <label class="form-label">Target Quantity / Plants</label>
-            <input type="number" id="plan-modal-qty" class="form-input" value="24">
+            <input type="number" id="plan-modal-qty" class="form-input" value="24" min="1" oninput="updatePlanCapacityCalculator()">
+          </div>
+        </div>
+
+        <!-- Bed Fit & Spacing Calculator -->
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Rows on Bed</label>
+            <input type="number" id="plan-modal-rows" class="form-input" value="1" min="1" max="12" oninput="updatePlanCapacityCalculator()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">In-Row Spacing (inches)</label>
+            <input type="number" id="plan-modal-spacing" class="form-input" value="12" min="1" max="240" oninput="updatePlanCapacityCalculator()">
+          </div>
+        </div>
+        <div id="plan-capacity-banner" class="capacity-banner" style="display:none;"></div>
+
+        <!-- Succession Planting Generator (Add mode only) -->
+        <div id="plan-succession-section" class="succession-box">
+          <label class="checkbox-row">
+            <input type="checkbox" id="plan-succession-toggle" onchange="updateSuccessionPreview()">
+            <span><strong>Create succession plantings</strong> (stagger multiple batches)</span>
+          </label>
+          <div id="plan-succession-controls" style="display:none; margin-top: 10px;">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Repeat Every (days)</label>
+                <input type="number" id="plan-succession-interval" class="form-input" value="14" min="1" max="120" oninput="updateSuccessionPreview()">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Total Batches</label>
+                <input type="number" id="plan-succession-count" class="form-input" value="3" min="2" max="12" oninput="updateSuccessionPreview()">
+              </div>
+            </div>
+            <div id="plan-succession-preview" class="succession-preview"></div>
           </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Assigned Bed / Row</label>
-          <select id="plan-modal-bed" class="form-select">
-            <!-- Populated dynamically -->
-          </select>
+          <label class="form-label">Plan Notes (optional)</label>
+          <textarea id="plan-modal-notes" class="form-textarea" style="height: 68px;" placeholder="Spacing, row cover, trellis, tray size..."></textarea>
         </div>
       </div>
-      <div class="modal-footer">
+      <div class="modal-footer" style="flex-wrap: wrap;">
         <button class="btn btn-secondary" onclick="closeModals()">Cancel</button>
-        <button class="btn btn-primary" onclick="submitAddPlan()">Add to Schedule</button>
+        <button class="btn btn-secondary" id="plan-save-another-btn" onclick="submitAddPlan(true)">Save &amp; Add Another</button>
+        <button class="btn btn-primary" id="plan-submit-btn" onclick="submitAddPlan(false)">Add to Schedule</button>
       </div>
     </div>
   </div>
 
-  
-  <!-- Add New Crop Modal -->
+  <!-- Planting Detail & History Modal -->
+  <div id="plan-detail-modal" class="modal-overlay">
+    <div class="modal-sheet modal-sheet-lg">
+      <div class="modal-header">
+        <div class="modal-title" id="detail-modal-title">Planting Details</div>
+        <button class="modal-close" onclick="closeModals()">✕</button>
+      </div>
+      <div class="modal-body" id="detail-modal-body">
+        <!-- Populated dynamically by script.js -->
+      </div>
+      <div class="modal-footer" id="detail-modal-footer">
+        <button class="btn btn-secondary" onclick="closeModals()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Crop Modal -->
   <div id="add-crop-modal" class="modal-overlay">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div class="modal-title">➕ Add New Crop / Variety</div>
+        <div class="modal-title" id="crop-modal-title">➕ Add New Crop / Variety</div>
         <button class="modal-close" onclick="closeModals()">✕</button>
       </div>
       <div class="modal-body">
+        <input type="hidden" id="crop-modal-id">
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">Category</label>
@@ -417,7 +557,7 @@
           </div>
           <div class="form-group">
             <label class="form-label">Icon / Emoji</label>
-            <input type="text" id="crop-modal-icon" class="form-input" value="🌱" style="text-align:center; font-size:1.3rem;">
+            <input type="text" id="crop-modal-icon" class="form-input" value="🌱" style="text-align:center; font-size:1.1rem;">
           </div>
         </div>
 
@@ -438,7 +578,7 @@
             <select id="crop-modal-sow-method" class="form-select" onchange="updateCropModalOffsets()">
               <option value="indoor">Indoor Seed Starting</option>
               <option value="direct">Direct Sowing Outside</option>
-              <option value="both">Both Indoor & Direct</option>
+              <option value="both">Both Indoor &amp; Direct</option>
               <option value="perennial">Perennial / Long-term</option>
             </select>
           </div>
@@ -462,20 +602,26 @@
         <div class="form-row">
           <div class="form-group">
             <label class="form-label">In-Row Spacing (inches)</label>
-            <input type="number" id="crop-modal-spacing" class="form-input" value="12">
+            <input type="number" id="crop-modal-spacing" class="form-input" value="12" min="1">
           </div>
           <div class="form-group">
-            <label class="form-label">Frost Tolerance</label>
-            <select id="crop-modal-frost-hardy" class="form-select">
-              <option value="tender">Tender (Warm Season)</option>
-              <option value="hardy">Frost Hardy (Cool Season)</option>
-            </select>
+            <label class="form-label">Default Rows per Bed</label>
+            <input type="number" id="crop-modal-rows-per-bed" class="form-input" value="2" min="1" max="12">
           </div>
         </div>
+
+        <div class="form-group">
+          <label class="form-label">Frost Tolerance</label>
+          <select id="crop-modal-frost-hardy" class="form-select">
+            <option value="tender">Tender (Warm Season)</option>
+            <option value="hardy">Frost Hardy (Cool Season)</option>
+          </select>
+        </div>
       </div>
-      <div class="modal-footer">
+      <div class="modal-footer" style="flex-wrap: wrap;">
+        <button class="btn btn-secondary" id="crop-modal-reset-btn" style="display:none; margin-right:auto;" onclick="resetOrDeleteCrop()">Reset Default</button>
         <button class="btn btn-secondary" onclick="closeModals()">Cancel</button>
-        <button class="btn btn-primary" onclick="submitAddCrop()">Save Variety</button>
+        <button class="btn btn-primary" id="crop-modal-submit-btn" onclick="submitAddCrop()">Save Variety</button>
       </div>
     </div>
   </div>
@@ -489,11 +635,17 @@
       </div>
       <div class="modal-body">
         <input type="hidden" id="bed-modal-original-name">
-        <div class="form-group">
-          <label class="form-label">Bed or Row Name *</label>
-          <input type="text" id="bed-modal-name" class="form-input" placeholder="e.g. Bed 9, High Tunnel 1, North Raised Bed" required>
-          <small style="color:var(--text-muted)">Give this bed, row, or plot a clear, identifiable name.</small>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Bed or Row Name *</label>
+            <input type="text" id="bed-modal-name" class="form-input" placeholder="e.g. Bed 9, High Tunnel 1" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Bed Length (feet)</label>
+            <input type="number" id="bed-modal-length" class="form-input" placeholder="e.g. 50" min="1" max="2000" step="1">
+          </div>
         </div>
+        <small style="color:var(--text-muted)">Bed length is used to automatically calculate how many plants fit based on spacing and rows per bed.</small>
       </div>
       <div class="modal-footer">
         <button class="btn btn-secondary" onclick="closeModals()">Cancel</button>

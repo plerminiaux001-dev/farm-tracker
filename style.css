@@ -1003,3 +1003,616 @@ body {
 .progress-phase-indoor { background: #9333ea; flex: 1; }
 .progress-phase-ground { background: #16a34a; flex: 1.5; }
 .progress-phase-harvest { background: #d97706; flex: 1; }
+
+
+/* ==========================================================================
+   Unified Planning, Planned-vs-Actuals & Activity Log Styles
+   ========================================================================== */
+
+/* Additional Status Badges */
+.badge-harvesting { background: #d97706; color: #ffffff; }
+.badge-finished { background: #475569; color: #e2e8f0; }
+.badge-note { background: #6366f1; color: #ffffff; }
+
+.task-card.task-harvesting { border-left-color: #d97706; }
+.task-card.task-finished { border-left-color: #64748b; opacity: 0.82; }
+
+.task-card-clickable {
+  cursor: pointer;
+}
+.task-card-clickable:hover .task-crop-title,
+.schedule-card-clickable:hover .schedule-crop-title {
+  color: #22c55e;
+}
+
+/* Stage Filter Pills */
+.stage-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.stage-pill {
+  border: 1px solid var(--border-color);
+  background: var(--bg-input);
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stage-pill:hover {
+  color: var(--text-main);
+  border-color: var(--primary);
+}
+
+.stage-pill.active {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+  box-shadow: 0 2px 6px var(--primary-glow);
+}
+
+.stage-pill-count {
+  background: rgba(0, 0, 0, 0.22);
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+}
+
+/* Compact Planned vs. Actual strip on Task Cards */
+.pva-mini-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.78rem;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+[data-theme="light"] .pva-mini-strip {
+  background: #f8fafc;
+}
+
+.pva-mini-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+}
+
+.pva-mini-item strong {
+  color: var(--text-main);
+}
+
+.pva-mini-item.done strong {
+  color: #22c55e;
+}
+
+/* Searchable Crop Picker in Plan Modal */
+.crop-picker-wrap {
+  position: relative;
+}
+
+.crop-picker-results {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  background: var(--bg-card);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  z-index: 30;
+}
+
+.crop-picker-item {
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border-color);
+  font-size: 0.88rem;
+}
+
+.crop-picker-item:last-child {
+  border-bottom: none;
+}
+
+.crop-picker-item:hover {
+  background: var(--bg-card-hover);
+}
+
+.crop-picker-meta {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.selected-crop-pill {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+/* Checkbox & Succession Box */
+.checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.85rem;
+  color: var(--text-main);
+  cursor: pointer;
+  user-select: none;
+  line-height: 1.35;
+}
+
+.checkbox-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  accent-color: var(--primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.succession-box {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px;
+}
+
+[data-theme="light"] .succession-box {
+  background: #f8fafc;
+}
+
+.succession-preview {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Large Detail / History Modal */
+.modal-sheet-lg {
+  max-width: 680px;
+}
+
+.detail-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.pva-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 10px;
+}
+
+.pva-card {
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pva-card.completed {
+  border-color: rgba(34, 197, 94, 0.5);
+}
+
+.pva-card-title {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+}
+
+.pva-planned {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.pva-actual {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.pva-actual.done {
+  color: #22c55e;
+}
+
+.pva-delta {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.pva-delta.early { color: #38bdf8; }
+.pva-delta.late { color: #fbbf24; }
+.pva-delta.ontime { color: #22c55e; }
+
+.detail-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.detail-section-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-top: 4px;
+}
+
+/* History & Activity Log List */
+.history-list,
+.activity-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.history-item,
+.activity-log-row {
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.activity-log-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.activity-log-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.activity-log-date {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.activity-log-crop {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--text-main);
+}
+
+.activity-log-crop.clickable {
+  cursor: pointer;
+}
+.activity-log-crop.clickable:hover {
+  color: #22c55e;
+  text-decoration: underline;
+}
+
+.activity-log-metrics {
+  font-size: 0.83rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.activity-log-notes {
+  font-size: 0.84rem;
+  color: var(--text-main);
+  opacity: 0.9;
+  margin-top: 2px;
+}
+
+.activity-log-actions {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.log-summary-pill {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fbbf24;
+  background: rgba(217, 119, 6, 0.14);
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+}
+
+.milestone-actual-sub {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #22c55e;
+}
+
+/* Mobile tweaks for 6 nav buttons & modals */
+@media (max-width: 600px) {
+  .mob-nav-btn {
+    font-size: 0.65rem;
+    padding: 4px 2px;
+  }
+  .mob-nav-btn span.icon {
+    font-size: 1.15rem;
+  }
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ==========================================================================
+   Plans Table View & Streamlined Card Tweaks
+   ========================================================================== */
+
+.plans-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+}
+
+.plans-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+  font-size: 0.88rem;
+}
+
+.plans-table th {
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+  background: var(--bg-input);
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.plans-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: middle;
+}
+
+.plans-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.plans-table tbody tr:hover {
+  background: var(--bg-card-hover);
+}
+
+.plans-table-crop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.plans-table-crop:hover .plans-table-crop-name {
+  color: #22c55e;
+  text-decoration: underline;
+}
+
+.plans-table-crop-name {
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.plans-table-crop-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.plans-table-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.task-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.task-meta-line strong {
+  color: var(--text-main);
+}
+
+
+/* ==========================================================================
+   Super-Compact Timeline (12-Mo Gantt & Compact Schedule Rows)
+   ========================================================================== */
+
+.compact-gantt {
+  padding: 8px 10px;
+}
+
+.compact-gantt .timeline-table th {
+  padding: 6px 4px;
+  font-size: 0.72rem;
+}
+
+.compact-gantt .timeline-table td {
+  padding: 5px 6px;
+  font-size: 0.82rem;
+}
+
+.compact-gantt .timeline-table tbody tr:hover {
+  background: var(--bg-card-hover);
+}
+
+.compact-gantt .timeline-crop-label {
+  min-width: 210px;
+  max-width: 250px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gantt-row-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.82rem;
+  line-height: 1.2;
+}
+
+.gantt-row-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gantt-row-bed {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  background: var(--bg-input);
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+}
+
+.compact-gantt .timeline-bar-wrapper {
+  height: 18px;
+  background: repeating-linear-gradient(
+    to right,
+    transparent,
+    transparent calc(100% / 12 - 1px),
+    rgba(148, 163, 184, 0.14) calc(100% / 12 - 1px),
+    rgba(148, 163, 184, 0.14) calc(100% / 12)
+  );
+  border-radius: var(--radius-sm);
+}
+
+.compact-gantt .timeline-bar {
+  top: 2px;
+  bottom: 2px;
+  font-size: 0.65rem;
+  border-radius: 4px;
+  overflow: hidden;
+  padding: 0 4px;
+}
+
+.gantt-today-line {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: #ef4444;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.compact-schedule-table td,
+.compact-schedule-table th {
+  padding: 6px 10px;
+  font-size: 0.82rem;
+}
+
+.compact-date-cell {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.compact-actual-tag {
+  color: #22c55e;
+  font-weight: 700;
+  font-size: 0.75rem;
+  margin-left: 4px;
+}
+
+
+/* ==========================================================================
+   Bed Length & Plant Capacity Calculator
+   ========================================================================== */
+
+.capacity-banner {
+  background: rgba(22, 163, 74, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  color: var(--text-main);
+}
+
+.capacity-banner.warning {
+  background: rgba(217, 119, 6, 0.14);
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.capacity-banner.muted {
+  background: var(--bg-input);
+  border-color: var(--border-color);
+  color: var(--text-muted);
+}
+
+.bed-length-meta {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
