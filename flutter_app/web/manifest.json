@@ -1,0 +1,35 @@
+{
+    "name": "LOV FARMS — 2027 Planner",
+    "short_name": "LOV FARMS",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#0F1612",
+    "theme_color": "#0D6938",
+    "description": "LOV FARMS 2027 planting schedule, crop catalog, and garden beds planner.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}
