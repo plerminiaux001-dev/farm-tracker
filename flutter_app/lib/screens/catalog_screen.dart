@@ -123,9 +123,17 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
   Future<void> _openPlantDialog(BuildContext context, Crop crop) async {
     final beds = widget.store.beds;
-    if (beds.isEmpty) return;
+    if (beds.isEmpty) {
+      ScaffoldMessenger.of(this.context).showSnackBar(
+        const SnackBar(content: Text('Add a garden bed first')),
+      );
+      return;
+    }
 
-    var selectedBed = widget.initialBedName ?? beds.first.name;
+    var selectedBed = (widget.initialBedName != null &&
+            beds.any((b) => b.name == widget.initialBedName))
+        ? widget.initialBedName!
+        : beds.first.name;
     var selectedMethod = crop.defaultsToIndoor ? 'indoor' : 'direct';
     DateTime? customSowDate;
 
@@ -150,13 +158,15 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
             return AlertDialog(
               title: Text(crop.name),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  DropdownButtonFormField<String>(
-                    initialValue: selectedBed,
-                    decoration: const InputDecoration(labelText: 'Garden Bed'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    DropdownButtonFormField<String>(
+                      initialValue: selectedBed,
+                      isExpanded: true,
+                      decoration: const InputDecoration(labelText: 'Garden Bed'),
                     items: beds
                         .map(
                           (b) => DropdownMenuItem(
@@ -186,8 +196,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     },
                   ),
                   const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 4,
                     children: [
                       Text(
                         '2027 Suggested Dates',
@@ -220,6 +233,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     'Expected Harvest: ${_iso(preview.harvestStart)} – ${_iso(preview.harvestEnd)}',
                   ),
                 ],
+                ),
               ),
               actions: [
                 TextButton(

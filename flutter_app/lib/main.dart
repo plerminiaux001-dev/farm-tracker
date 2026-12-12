@@ -154,27 +154,31 @@ class _FarmHomeShellState extends State<FarmHomeShell> {
               children: [
                 const LovBarnQuiltMark(size: 30),
                 const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'LOV FARMS',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.4,
-                        fontSize: 17,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'LOV FARMS',
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.4,
+                          fontSize: 17,
+                        ),
                       ),
-                    ),
-                    Text(
-                      'ESTD. 2015 · 2027 PLANNER',
-                      style: TextStyle(
-                        fontSize: 10,
-                        letterSpacing: 1.1,
-                        color: LovColors.goldAccent(context),
-                        fontWeight: FontWeight.w600,
+                      Text(
+                        'ESTD. 2015 · 2027 PLANNER',
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10,
+                          letterSpacing: 1.1,
+                          color: LovColors.goldAccent(context),
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),

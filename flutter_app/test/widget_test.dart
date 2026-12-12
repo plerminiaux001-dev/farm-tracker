@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:farm_tracker/main.dart';
 import 'package:farm_tracker/models/crop.dart';
 import 'package:farm_tracker/services/planting_engine.dart';
@@ -73,5 +75,49 @@ void main() {
     await tester.tap(find.text('Crops'));
     await tester.pumpAndSettle();
     expect(find.text('Plant'), findsOneWidget);
+  });
+
+  testWidgets('Planting a crop from Crops tab adds it to Schedule on phone size',
+      (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final store = FarmStore();
+    const tomato = Crop(
+      id: '1',
+      category: 'Tomatoes',
+      vegetable: 'Cherry',
+      variety: 'Sungold',
+      name: 'Tomato - Cherry (Sungold)',
+      shortName: 'Cherry (Sungold)',
+      sowMethod: 'indoor',
+      indoorWeeks: 6,
+      transplantWeeks: 1,
+      dtm: 65,
+      spacingIn: 24,
+      rowSpacingIn: 48,
+      frostHardy: false,
+    );
+    store.loadFromCropsList(const [tomato]);
+
+    await tester.pumpWidget(FarmTrackerApp(store: store));
+    await tester.pumpAndSettle();
+
+    // Tap "Plan First Crop" on empty dashboard
+    await tester.tap(find.text('Plan First Crop'));
+    await tester.pumpAndSettle();
+
+    // Tap "Plant" on the crop tile
+    await tester.tap(find.text('Plant'));
+    await tester.pumpAndSettle();
+
+    // Tap "Add to Schedule" in the dialog
+    await tester.tap(find.text('Add to Schedule'));
+    await tester.pumpAndSettle();
+
+    expect(store.plans.length, 1);
+    expect(find.text('Added Cherry (Sungold) to Bed 1'), findsOneWidget);
   });
 }
