@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/update_service.dart';
 import '../state/farm_store.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -14,6 +15,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   late final TextEditingController _gasUrlController;
   late final TextEditingController _bedLengthController;
+  bool _checkingUpdate = false;
 
   @override
   void initState() {
@@ -241,6 +243,44 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
+                        'App Updates',
+                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        UpdateService.currentBuild > 0
+                            ? 'Installed build: #${UpdateService.currentBuild}'
+                            : 'Installed build: Local dev build',
+                        style: const TextStyle(
+                            color: Color(0xFF94A3B8), fontSize: 13),
+                      ),
+                      const SizedBox(height: 10),
+                      FilledButton.tonalIcon(
+                        onPressed: _checkingUpdate
+                            ? null
+                            : () => _checkForUpdates(context),
+                        icon: const Icon(Icons.system_update_outlined,
+                            size: 18),
+                        label: Text(
+                          _checkingUpdate
+                              ? 'Checking...'
+                              : 'Check for Updates',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
                         'Catalog & Data Summary',
                         style: Theme.of(context).textTheme.titleMedium?.copyWith(
                               fontWeight: FontWeight.w600,
@@ -259,6 +299,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
         },
       ),
     );
+  }
+
+  Future<void> _checkForUpdates(BuildContext context) async {
+    setState(() => _checkingUpdate = true);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final info = await UpdateService.checkForUpdate();
+      if (!context.mounted) return;
+      if (info.hasUpdate ||
+          (UpdateService.currentBuild == 0 && info.latestBuild > 0)) {
+        await UpdateService.showUpdateDialog(context, info);
+      } else {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              'You are on the latest version (build #${info.latestBuild})',
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      messenger.showSnackBar(
+        SnackBar(content: Text('Update check failed: $e')),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _checkingUpdate = false);
+      }
+    }
   }
 
   Future<void> _runSync(BuildContext context, {required bool pull}) async {

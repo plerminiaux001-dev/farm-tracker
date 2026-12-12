@@ -1,9 +1,14 @@
+import 'dart:convert';
+
 import 'package:farm_tracker/main.dart';
 import 'package:farm_tracker/models/crop.dart';
 import 'package:farm_tracker/models/garden_bed.dart';
 import 'package:farm_tracker/services/planting_engine.dart';
+import 'package:farm_tracker/services/update_service.dart';
 import 'package:farm_tracker/state/farm_store.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -162,5 +167,34 @@ void main() {
     });
     expect(bed.name, 'High Tunnel 1');
     expect(bed.lengthFt, 96);
+  });
+
+  test('UpdateService detects newer and up-to-date builds', () async {
+    final mockClient = MockClient((_) async {
+      return http.Response(
+        jsonEncode({
+          'build': 15,
+          'apkUrl': 'https://example.com/LOV-FARMS-Tracker.apk',
+        }),
+        200,
+      );
+    });
+
+    final updateAvailable = await UpdateService.checkForUpdate(
+      client: mockClient,
+      overrideCurrentBuild: 12,
+    );
+    expect(updateAvailable.hasUpdate, isTrue);
+    expect(updateAvailable.latestBuild, 15);
+    expect(
+      updateAvailable.apkUrl,
+      'https://example.com/LOV-FARMS-Tracker.apk',
+    );
+
+    final upToDate = await UpdateService.checkForUpdate(
+      client: mockClient,
+      overrideCurrentBuild: 15,
+    );
+    expect(upToDate.hasUpdate, isFalse);
   });
 }

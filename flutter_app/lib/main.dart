@@ -5,6 +5,7 @@ import 'screens/catalog_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/schedule_screen.dart';
 import 'screens/settings_screen.dart';
+import 'services/update_service.dart';
 import 'state/farm_store.dart';
 import 'theme/lov_theme.dart';
 import 'widgets/lov_barn_quilt.dart';
@@ -79,6 +80,25 @@ class FarmHomeShell extends StatefulWidget {
 class _FarmHomeShellState extends State<FarmHomeShell> {
   int _selectedIndex = 0;
   String? _preselectedBed;
+
+  @override
+  void initState() {
+    super.initState();
+    if (UpdateService.currentBuild > 0) {
+      _checkForUpdateSilently();
+    }
+  }
+
+  Future<void> _checkForUpdateSilently() async {
+    try {
+      final info = await UpdateService.checkForUpdate();
+      if (info.hasUpdate && mounted) {
+        await UpdateService.showUpdateDialog(context, info);
+      }
+    } catch (_) {
+      // Ignore network errors during silent startup check.
+    }
+  }
 
   static const _destinations = [
     NavigationDestination(
