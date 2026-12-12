@@ -50,6 +50,12 @@ jobs:
         run: |
           if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
             echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
+            if ! keytool -list -keystore android/app/release.keystore -storepass "$ANDROID_STORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" >/dev/null 2>&1; then
+              FIRST_ALIAS=$(keytool -list -keystore android/app/release.keystore -storepass "$ANDROID_STORE_PASSWORD" | awk -F',' '/PrivateKeyEntry|KeyEntry/{print $1; exit}')
+              if [ -n "$FIRST_ALIAS" ]; then
+                keytool -changealias -keystore android/app/release.keystore -storepass "$ANDROID_STORE_PASSWORD" -keypass "$ANDROID_KEY_PASSWORD" -alias "$FIRST_ALIAS" -destalias "$ANDROID_KEY_ALIAS"
+              fi
+            fi
             printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=release.keystore\n' \
               "$ANDROID_STORE_PASSWORD" \
               "$ANDROID_KEY_PASSWORD" \
