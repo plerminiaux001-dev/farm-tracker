@@ -17,6 +17,7 @@ function doGet(e) {
     var responseData = {
       crops: findAndReadSheet(ss, ['Crops', 'crops_and_varieties', 'plant', 'plants']),
       plans: findAndReadSheet(ss, ['Planting Plans', 'Plans', 'planting_plans']),
+      beds: findAndReadSheet(ss, ['Beds', 'beds', 'Garden Beds']),
       logs: findAndReadSheet(ss, ['Logs', 'Planting Logs', 'planting_lifecycle_logs', 'plant_lifecycle']),
       settings: findAndReadSheet(ss, ['Settings', 'Farm Settings', 'settings'])
     };
@@ -149,6 +150,34 @@ function doPost(e) {
         });
       }
 
+      // 4. Sync Beds
+      if (payload.beds) {
+        var bedHeaders = ['Name', 'Length (ft)', 'Updated At'];
+        var bedSheet = getOrCreateSheet(ss, 'Beds', bedHeaders);
+        bedSheet.clearContents();
+        bedSheet.appendRow(bedHeaders);
+        bedSheet.getRange(1, 1, 1, bedHeaders.length).setFontWeight('bold').setBackground('#E2F0D9');
+        payload.beds.forEach(function(b) {
+          bedSheet.appendRow([
+            b.name || '',
+            b.length_ft || b.lengthFt || 50,
+            new Date()
+          ]);
+        });
+      }
+
+      // 5. Sync Settings
+      if (payload.settings) {
+        var settingsHeaders = ['Key', 'Value', 'Updated At'];
+        var settingsSheet = getOrCreateSheet(ss, 'Settings', settingsHeaders);
+        settingsSheet.clearContents();
+        settingsSheet.appendRow(settingsHeaders);
+        settingsSheet.getRange(1, 1, 1, settingsHeaders.length).setFontWeight('bold').setBackground('#E2F0D9');
+        Object.keys(payload.settings).forEach(function(k) {
+          settingsSheet.appendRow([k, String(payload.settings[k]), new Date()]);
+        });
+      }
+
       return jsonResponse({ status: 'success', message: 'Bulk sync completed successfully' });
     }
 
@@ -193,6 +222,7 @@ function initSheets(ss) {
     'Harvest Count', 'Total Harvest Weight (lbs)',
     'Bed/Row', 'Target Qty', 'Status', 'Notes', 'Updated At'
   ]);
+  getOrCreateSheet(ss, 'Beds', ['Name', 'Length (ft)', 'Updated At']);
   getOrCreateSheet(ss, 'Logs', ['Log ID', 'Plan ID', 'Date', 'Lifecycle Type', 'Category', 'Vegetable', 'Variety', 'Bed/Row', 'Quantity', 'Weight (lbs)', 'Notes', 'Plant ID', 'Logged At']);
   getOrCreateSheet(ss, 'Settings', ['Key', 'Value', 'Updated At']);
 }

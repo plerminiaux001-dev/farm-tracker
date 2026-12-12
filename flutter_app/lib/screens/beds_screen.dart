@@ -136,8 +136,9 @@ class BedsScreen extends StatelessWidget {
   }) async {
     final isEdit = existing != null;
     final nameController = TextEditingController(text: existing?.name ?? '');
-    final lengthController =
-        TextEditingController(text: '${existing?.lengthFt ?? 50}');
+    final lengthController = TextEditingController(
+      text: '${existing?.lengthFt ?? store.defaultBedLengthFt}',
+    );
 
     await showDialog<void>(
       context: context,
@@ -166,7 +167,8 @@ class BedsScreen extends StatelessWidget {
           ),
           FilledButton(
             onPressed: () {
-              final len = int.tryParse(lengthController.text) ?? 50;
+              final len = int.tryParse(lengthController.text) ??
+                  store.defaultBedLengthFt;
               if (isEdit) {
                 store.updateBed(
                   oldName: existing.name,

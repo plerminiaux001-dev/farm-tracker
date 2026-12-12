@@ -3,19 +3,26 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import '../models/crop.dart';
+import '../models/garden_bed.dart';
 import '../models/planting_plan.dart';
 
 class SheetsFetchResult {
   const SheetsFetchResult({
     required this.plans,
+    required this.beds,
+    required this.hasBedsTab,
+    required this.settings,
     required this.remoteCropCount,
   });
 
   final List<PlantingPlan> plans;
+  final List<GardenBed> beds;
+  final bool hasBedsTab;
+  final Map<String, String> settings;
   final int remoteCropCount;
 }
 
-/// Syncs planting plans with the deployed Google Apps Script Web App.
+/// Syncs planting plans, beds, and settings with the deployed Google Apps Script Web App.
 class GoogleSheetsService {
   static const defaultGasUrl =
       'https://script.google.com/macros/s/AKfycbyLKecCYPovUPM_n_eVksbdfvhJoUBCCTMOTuB0R_RpRX96R-PragQHUC2Q-h94lFz8eg/exec';
@@ -38,6 +45,9 @@ class GoogleSheetsService {
     final data = decoded['data'] as Map<String, dynamic>? ?? {};
     final rawPlans = (data['plans'] as List<dynamic>?) ?? const [];
     final rawCrops = (data['crops'] as List<dynamic>?) ?? const [];
+    final hasBedsTab = data.containsKey('beds');
+    final rawBeds = (data['beds'] as List<dynamic>?) ?? const [];
+    final rawSettings = (data['settings'] as List<dynamic>?) ?? const [];
 
     final parsedPlans = <PlantingPlan>[];
     for (final item in rawPlans) {
@@ -47,8 +57,30 @@ class GoogleSheetsService {
       }
     }
 
+    final parsedBeds = <GardenBed>[];
+    for (final item in rawBeds) {
+      if (item is Map<String, dynamic>) {
+        final bed = GardenBed.fromSheetRow(item);
+        if (bed.name.isNotEmpty) parsedBeds.add(bed);
+      }
+    }
+
+    final parsedSettings = <String, String>{};
+    for (final item in rawSettings) {
+      if (item is Map<String, dynamic>) {
+        final key = (item['key'] ?? '').toString().trim();
+        final value = (item['value'] ?? '').toString().trim();
+        if (key.isNotEmpty && value.isNotEmpty) {
+          parsedSettings[key] = value;
+        }
+      }
+    }
+
     return SheetsFetchResult(
       plans: parsedPlans,
+      beds: parsedBeds,
+      hasBedsTab: hasBedsTab,
+      settings: parsedSettings,
       remoteCropCount: rawCrops.length,
     );
   }
@@ -57,6 +89,8 @@ class GoogleSheetsService {
     required String gasUrl,
     required List<PlantingPlan> plans,
     List<Crop> crops = const [],
+    List<GardenBed> beds = const [],
+    Map<String, String> settings = const {},
   }) async {
     final uri = Uri.parse(gasUrl.trim());
     final payload = {
@@ -64,6 +98,8 @@ class GoogleSheetsService {
       if (crops.isNotEmpty)
         'crops': crops.map((c) => c.toSheetJson()).toList(),
       'plans': plans.map((p) => p.toSheetJson()).toList(),
+      'beds': beds.map((b) => b.toSheetJson()).toList(),
+      if (settings.isNotEmpty) 'settings': settings,
       'logs': const <Map<String, dynamic>>[],
     };
 

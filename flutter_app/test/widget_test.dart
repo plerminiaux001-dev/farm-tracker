@@ -1,10 +1,10 @@
-import 'dart:ui';
-
 import 'package:farm_tracker/main.dart';
 import 'package:farm_tracker/models/crop.dart';
+import 'package:farm_tracker/models/garden_bed.dart';
 import 'package:farm_tracker/services/planting_engine.dart';
 import 'package:farm_tracker/state/farm_store.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   test('PlantingEngine calculates indoor sow and harvest dates', () {
@@ -119,5 +119,48 @@ void main() {
 
     expect(store.plans.length, 1);
     expect(find.text('Added Cherry (Sungold) to Bed 1'), findsOneWidget);
+  });
+
+  testWidgets('Settings gear icon opens Settings and updates planning year',
+      (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final store = FarmStore();
+    store.loadFromCropsList(const []);
+
+    await tester.pumpWidget(FarmTrackerApp(store: store));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ESTD. 2015 · 2027 PLANNER'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Planning Year & Frost Dates'), findsOneWidget);
+    expect(find.text('Garden Bed Defaults'), findsOneWidget);
+
+    await tester.tap(find.text('2027'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('2028').last);
+    await tester.pumpAndSettle();
+
+    expect(store.planningYear, 2028);
+    expect(store.springFrost.year, 2028);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('ESTD. 2015 · 2028 PLANNER'), findsOneWidget);
+  });
+
+  test('GardenBed.fromSheetRow parses sheet columns', () {
+    final bed = GardenBed.fromSheetRow({
+      'name': 'High Tunnel 1',
+      'length__ft_': 96,
+    });
+    expect(bed.name, 'High Tunnel 1');
+    expect(bed.lengthFt, 96);
   });
 }

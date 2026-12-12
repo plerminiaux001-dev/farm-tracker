@@ -4,6 +4,7 @@ import 'screens/beds_screen.dart';
 import 'screens/catalog_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/schedule_screen.dart';
+import 'screens/settings_screen.dart';
 import 'state/farm_store.dart';
 import 'theme/lov_theme.dart';
 import 'widgets/lov_barn_quilt.dart';
@@ -168,7 +169,7 @@ class _FarmHomeShellState extends State<FarmHomeShell> {
                         ),
                       ),
                       Text(
-                        'ESTD. 2015 · 2027 PLANNER',
+                        'ESTD. 2015 · ${widget.store.planningYear} PLANNER',
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 10,
@@ -235,6 +236,17 @@ class _FarmHomeShellState extends State<FarmHomeShell> {
                     ),
                   ],
                 ),
+              IconButton(
+                tooltip: 'Settings',
+                icon: const Icon(Icons.settings_outlined),
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => SettingsScreen(store: widget.store),
+                    ),
+                  );
+                },
+              ),
             ],
           ),
           body: Row(

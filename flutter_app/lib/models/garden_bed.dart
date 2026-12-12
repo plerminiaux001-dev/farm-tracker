@@ -17,10 +17,23 @@ class GardenBed {
 
   Map<String, dynamic> toJson() => {'name': name, 'lengthFt': lengthFt};
 
+  Map<String, dynamic> toSheetJson() => {'name': name, 'length_ft': lengthFt};
+
   factory GardenBed.fromJson(Map<String, dynamic> json) {
     return GardenBed(
       name: (json['name'] ?? '').toString(),
       lengthFt: (json['lengthFt'] as num?)?.toInt() ?? 50,
+    );
+  }
+
+  factory GardenBed.fromSheetRow(Map<String, dynamic> row) {
+    final rawLen =
+        row['length__ft_'] ?? row['length_ft'] ?? row['length'] ?? 50;
+    final parsedLen =
+        rawLen is num ? rawLen.toInt() : int.tryParse(rawLen.toString()) ?? 50;
+    return GardenBed(
+      name: (row['name'] ?? row['bed_name'] ?? '').toString().trim(),
+      lengthFt: parsedLen > 0 ? parsedLen : 50,
     );
   }
 

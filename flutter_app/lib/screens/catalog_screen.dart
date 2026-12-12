@@ -203,7 +203,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
                     runSpacing: 4,
                     children: [
                       Text(
-                        '2027 Suggested Dates',
+                        '${widget.store.planningYear} Suggested Dates',
                         style: Theme.of(context).textTheme.labelLarge,
                       ),
                       TextButton.icon(
@@ -211,8 +211,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
                           final picked = await showDatePicker(
                             context: context,
                             initialDate: currentSowDate,
-                            firstDate: DateTime(2027),
-                            lastDate: DateTime(2028, 12, 31),
+                            firstDate: DateTime(2024),
+                            lastDate: DateTime(2035, 12, 31),
                           );
                           if (picked != null) {
                             setDialogState(() => customSowDate = picked);

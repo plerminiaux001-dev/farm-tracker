@@ -23,20 +23,30 @@ enum PlanSort {
 /// Central reactive store for Farm Tracker's catalog, beds, plans, and Sheets sync.
 class FarmStore extends ChangeNotifier {
   FarmStore({
+    int? planningYear,
     DateTime? springFrost,
     DateTime? fallFrost,
+    int? defaultBedLengthFt,
     String? gasUrl,
-  })  : _springFrost = springFrost ?? DateTime(2027, 5, 15),
-        _fallFrost = fallFrost ?? DateTime(2027, 10, 15),
+  })  : _planningYear = planningYear ?? (springFrost?.year ?? 2027),
+        _springFrost = springFrost ?? DateTime(planningYear ?? 2027, 5, 15),
+        _fallFrost = fallFrost ?? DateTime(planningYear ?? 2027, 10, 15),
+        _defaultBedLengthFt = defaultBedLengthFt ?? 50,
         _gasUrl = gasUrl ?? GoogleSheetsService.defaultGasUrl;
 
   static const _plansKey = 'ft_flutter_plans_2027';
   static const _bedsKey = 'ft_flutter_beds';
   static const _cropsKey = 'ft_flutter_crops';
   static const _gasUrlKey = 'ft_flutter_gas_url';
+  static const _planningYearKey = 'ft_flutter_planning_year';
+  static const _springFrostKey = 'ft_flutter_spring_frost';
+  static const _fallFrostKey = 'ft_flutter_fall_frost';
+  static const _defaultBedLengthKey = 'ft_flutter_default_bed_length';
 
+  int _planningYear;
   DateTime _springFrost;
   DateTime _fallFrost;
+  int _defaultBedLengthFt;
   String _gasUrl;
   List<Crop> _crops = [];
   bool _isLoaded = false;
@@ -63,8 +73,10 @@ class FarmStore extends ChangeNotifier {
   final List<PlantingPlan> _plans = [];
   PlanSort _sort = PlanSort.startDate;
 
+  int get planningYear => _planningYear;
   DateTime get springFrost => _springFrost;
   DateTime get fallFrost => _fallFrost;
+  int get defaultBedLengthFt => _defaultBedLengthFt;
   String get gasUrl => _gasUrl;
   List<Crop> get crops => List.unmodifiable(_crops);
   List<GardenBed> get beds => List.unmodifiable(_beds);
@@ -117,6 +129,28 @@ class FarmStore extends ChangeNotifier {
       _gasUrl = savedUrl.trim();
     }
 
+    final savedYear = prefs.getInt(_planningYearKey);
+    if (savedYear != null && savedYear >= 2020 && savedYear <= 2040) {
+      _planningYear = savedYear;
+    }
+
+    final savedSpring = prefs.getString(_springFrostKey);
+    if (savedSpring != null) {
+      final parsed = DateTime.tryParse(savedSpring);
+      if (parsed != null) _springFrost = parsed;
+    }
+
+    final savedFall = prefs.getString(_fallFrostKey);
+    if (savedFall != null) {
+      final parsed = DateTime.tryParse(savedFall);
+      if (parsed != null) _fallFrost = parsed;
+    }
+
+    final savedDefaultLen = prefs.getInt(_defaultBedLengthKey);
+    if (savedDefaultLen != null && savedDefaultLen > 0) {
+      _defaultBedLengthFt = savedDefaultLen;
+    }
+
     final savedCrops = prefs.getString(_cropsKey);
     if (savedCrops != null) {
       final decoded = jsonDecode(savedCrops) as List<dynamic>;
@@ -157,6 +191,10 @@ class FarmStore extends ChangeNotifier {
     if (!_persistenceEnabled) return;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_gasUrlKey, _gasUrl);
+    await prefs.setInt(_planningYearKey, _planningYear);
+    await prefs.setString(_springFrostKey, _isoDate(_springFrost));
+    await prefs.setString(_fallFrostKey, _isoDate(_fallFrost));
+    await prefs.setInt(_defaultBedLengthKey, _defaultBedLengthFt);
     await prefs.setString(
       _cropsKey,
       jsonEncode(_crops.map((c) => c.toJson()).toList()),
@@ -180,17 +218,43 @@ class FarmStore extends ChangeNotifier {
         gasUrl: _gasUrl,
         catalog: _crops,
       );
+      if (result.hasBedsTab) {
+        _beds
+          ..clear()
+          ..addAll(result.beds);
+      }
+
       _plans
         ..clear()
         ..addAll(result.plans);
       // Ensure any bed referenced in the sheet exists locally
       for (final p in _plans) {
         if (!_beds.any((b) => b.name == p.bedName)) {
-          _beds.add(GardenBed(name: p.bedName));
+          _beds.add(GardenBed(name: p.bedName, lengthFt: _defaultBedLengthFt));
         }
       }
+
+      if (result.settings.isNotEmpty) {
+        final remoteYear =
+            int.tryParse(result.settings['planning_year'] ?? '');
+        if (remoteYear != null && remoteYear >= 2020 && remoteYear <= 2040) {
+          _planningYear = remoteYear;
+        }
+        final remoteSpring =
+            DateTime.tryParse(result.settings['spring_frost'] ?? '');
+        if (remoteSpring != null) _springFrost = remoteSpring;
+        final remoteFall =
+            DateTime.tryParse(result.settings['fall_frost'] ?? '');
+        if (remoteFall != null) _fallFrost = remoteFall;
+        final remoteDefaultLen =
+            int.tryParse(result.settings['default_bed_length_ft'] ?? '');
+        if (remoteDefaultLen != null && remoteDefaultLen > 0) {
+          _defaultBedLengthFt = remoteDefaultLen;
+        }
+      }
+
       await _saveLocal();
-      return 'Pulled ${result.plans.length} plans from Google Sheets';
+      return 'Pulled ${result.plans.length} plans & ${_beds.length} beds from Google Sheets';
     } catch (e) {
       if (!silent) rethrow;
       return 'Sheets pull skipped: $e';
@@ -211,8 +275,10 @@ class FarmStore extends ChangeNotifier {
         gasUrl: _gasUrl,
         plans: _plans,
         crops: _crops,
+        beds: _beds,
+        settings: _settingsPayload(),
       );
-      return 'Synced ${_plans.length} plans & ${_crops.length} crops to Google Sheets';
+      return 'Synced ${_plans.length} plans, ${_beds.length} beds & ${_crops.length} crops to Google Sheets';
     } finally {
       _isSyncing = false;
       notifyListeners();
@@ -222,6 +288,33 @@ class FarmStore extends ChangeNotifier {
   Future<void> setGasUrl(String url) async {
     _gasUrl = url.trim();
     await _saveLocal();
+    notifyListeners();
+  }
+
+  Map<String, String> _settingsPayload() => {
+        'planning_year': '$_planningYear',
+        'spring_frost': _isoDate(_springFrost),
+        'fall_frost': _isoDate(_fallFrost),
+        'default_bed_length_ft': '$_defaultBedLengthFt',
+      };
+
+  static String _isoDate(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  void setPlanningYear(int year, {bool recalculatePlanned = true}) {
+    if (year == _planningYear) return;
+    _planningYear = year;
+    updateFrostDates(
+      springFrost: DateTime(year, _springFrost.month, _springFrost.day),
+      fallFrost: DateTime(year, _fallFrost.month, _fallFrost.day),
+      recalculatePlanned: recalculatePlanned,
+    );
+  }
+
+  void setDefaultBedLengthFt(int lengthFt) {
+    if (lengthFt <= 0) return;
+    _defaultBedLengthFt = lengthFt;
+    _saveLocal();
     notifyListeners();
   }
 
@@ -386,11 +479,11 @@ class FarmStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  void addBed(String name, {int lengthFt = 50}) {
+  void addBed(String name, {int? lengthFt}) {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return;
     if (_beds.any((b) => b.name.toLowerCase() == trimmed.toLowerCase())) return;
-    _beds.add(GardenBed(name: trimmed, lengthFt: lengthFt));
+    _beds.add(GardenBed(name: trimmed, lengthFt: lengthFt ?? _defaultBedLengthFt));
     _saveLocal();
     notifyListeners();
   }
