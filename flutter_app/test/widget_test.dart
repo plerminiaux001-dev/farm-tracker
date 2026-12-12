@@ -38,23 +38,23 @@ void main() {
   testWidgets('FarmTrackerApp renders Dashboard, Schedule, Gantt, and Crops',
       (tester) async {
     final store = FarmStore();
-    store.loadFromCropsList(const [
-      Crop(
-        id: '1',
-        category: 'Tomato',
-        vegetable: 'Cherry',
-        variety: 'Sungold',
-        name: 'Tomato - Cherry (Sungold)',
-        shortName: 'Cherry (Sungold)',
-        sowMethod: 'indoor',
-        indoorWeeks: 6,
-        transplantWeeks: 1,
-        dtm: 65,
-        spacingIn: 24,
-        rowSpacingIn: 48,
-        frostHardy: false,
-      ),
-    ]);
+    const tomato = Crop(
+      id: '1',
+      category: 'Tomato',
+      vegetable: 'Cherry',
+      variety: 'Sungold',
+      name: 'Tomato - Cherry (Sungold)',
+      shortName: 'Cherry (Sungold)',
+      sowMethod: 'indoor',
+      indoorWeeks: 6,
+      transplantWeeks: 1,
+      dtm: 65,
+      spacingIn: 24,
+      rowSpacingIn: 48,
+      frostHardy: false,
+    );
+    store.loadFromCropsList(const [tomato]);
+    store.addPlan(crop: tomato, bedName: 'Bed 1');
 
     await tester.pumpWidget(FarmTrackerApp(store: store));
     await tester.pumpAndSettle();

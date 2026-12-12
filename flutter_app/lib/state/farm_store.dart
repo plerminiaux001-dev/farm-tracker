@@ -107,9 +107,6 @@ class FarmStore extends ChangeNotifier {
     _crops = loadedCrops;
     _loadError = null;
     _isLoaded = true;
-    if (_plans.isEmpty && _crops.isNotEmpty) {
-      _seedStarterPlans();
-    }
     notifyListeners();
   }
 
@@ -154,11 +151,6 @@ class FarmStore extends ChangeNotifier {
         if (plan != null) _plans.add(plan);
       }
     }
-
-    if (_plans.isEmpty && _crops.isNotEmpty) {
-      _seedStarterPlans();
-      await _saveLocal();
-    }
   }
 
   Future<void> _saveLocal() async {
@@ -188,18 +180,16 @@ class FarmStore extends ChangeNotifier {
         gasUrl: _gasUrl,
         catalog: _crops,
       );
-      if (result.plans.isNotEmpty) {
-        _plans
-          ..clear()
-          ..addAll(result.plans);
-        // Ensure any bed referenced in the sheet exists locally
-        for (final p in _plans) {
-          if (!_beds.any((b) => b.name == p.bedName)) {
-            _beds.add(GardenBed(name: p.bedName));
-          }
+      _plans
+        ..clear()
+        ..addAll(result.plans);
+      // Ensure any bed referenced in the sheet exists locally
+      for (final p in _plans) {
+        if (!_beds.any((b) => b.name == p.bedName)) {
+          _beds.add(GardenBed(name: p.bedName));
         }
-        await _saveLocal();
       }
+      await _saveLocal();
       return 'Pulled ${result.plans.length} plans from Google Sheets';
     } catch (e) {
       if (!silent) rethrow;
@@ -233,23 +223,6 @@ class FarmStore extends ChangeNotifier {
     _gasUrl = url.trim();
     await _saveLocal();
     notifyListeners();
-  }
-
-  void _seedStarterPlans() {
-    final samples = <String, String>{
-      'Tomato': 'Bed 1',
-      'Lettuce': 'Greenhouse 1',
-      'Carrots': 'Bed 2',
-      'Peppers': 'Bed 3',
-    };
-    for (final entry in samples.entries) {
-      final match = _crops.where(
-        (c) => c.category.toLowerCase() == entry.key.toLowerCase(),
-      );
-      if (match.isNotEmpty) {
-        addPlan(crop: match.first, bedName: entry.value, notify: false);
-      }
-    }
   }
 
   void setSort(PlanSort sort) {
