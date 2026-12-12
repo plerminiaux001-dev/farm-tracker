@@ -42,22 +42,24 @@ jobs:
         run: flutter test
 
       - name: Build release APK
-        run: flutter build apk --release
+        run: |
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/LOV-FARMS-Tracker.apk
 
       - name: Upload APK workflow artifact
         uses: actions/upload-artifact@v4
         with:
-          name: lov-farms-apk
-          path: flutter_app/build/app/outputs/flutter-apk/app-release.apk
+          name: lov-farms-tracker-apk
+          path: flutter_app/build/app/outputs/flutter-apk/LOV-FARMS-Tracker.apk
           if-no-files-found: error
 
       - name: Publish direct-download APK release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest-apk
-          name: LOV FARMS Android APK (Latest)
+          name: LOV FARMS Tracker Android APK (Latest)
           body: |
-            Direct APK download for **LOV FARMS** (`com.lovfarms.farm_tracker`).
-            Tap `app-release.apk` below on your Android device to download and install.
-          files: flutter_app/build/app/outputs/flutter-apk/app-release.apk
+            Direct APK download for **LOV FARMS Tracker** (`com.lovfarms.farm_tracker`).
+            Tap `LOV-FARMS-Tracker.apk` below on your Android device to download and install.
+          files: flutter_app/build/app/outputs/flutter-apk/LOV-FARMS-Tracker.apk
           make_latest: true
