@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import 'screens/beds_screen.dart';
@@ -84,7 +85,7 @@ class _FarmHomeShellState extends State<FarmHomeShell> {
   @override
   void initState() {
     super.initState();
-    if (UpdateService.currentBuild > 0) {
+    if (!kIsWeb && UpdateService.currentBuild > 0) {
       _checkForUpdateSilently();
     }
   }
@@ -288,7 +289,15 @@ class _FarmHomeShellState extends State<FarmHomeShell> {
                       .toList(),
                 ),
               if (isWide) const VerticalDivider(width: 1),
-              Expanded(child: body),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1120),
+                    child: body,
+                  ),
+                ),
+              ),
             ],
           ),
           floatingActionButton: (_selectedIndex == 0 || _selectedIndex == 1)

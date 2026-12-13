@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import '../services/update_service.dart';
@@ -43,9 +44,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           final seasonDays =
               store.fallFrost.difference(store.springFrost).inDays;
 
-          return ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
+          return Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -235,44 +240,47 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'App Updates',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        UpdateService.currentBuild > 0
-                            ? 'Installed build: #${UpdateService.currentBuild}'
-                            : 'Installed build: Local dev build',
-                        style: const TextStyle(
-                            color: Color(0xFF94A3B8), fontSize: 13),
-                      ),
-                      const SizedBox(height: 10),
-                      FilledButton.tonalIcon(
-                        onPressed: _checkingUpdate
-                            ? null
-                            : () => _checkForUpdates(context),
-                        icon: const Icon(Icons.system_update_outlined,
-                            size: 18),
-                        label: Text(
-                          _checkingUpdate
-                              ? 'Checking...'
-                              : 'Check for Updates',
+              if (!kIsWeb) ...[
+                const SizedBox(height: 12),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'App Updates',
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w600,
+                                  ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 6),
+                        Text(
+                          UpdateService.currentBuild > 0
+                              ? 'Installed build: #${UpdateService.currentBuild}'
+                              : 'Installed build: Local dev build',
+                          style: const TextStyle(
+                              color: Color(0xFF94A3B8), fontSize: 13),
+                        ),
+                        const SizedBox(height: 10),
+                        FilledButton.tonalIcon(
+                          onPressed: _checkingUpdate
+                              ? null
+                              : () => _checkForUpdates(context),
+                          icon: const Icon(Icons.system_update_outlined,
+                              size: 18),
+                          label: Text(
+                            _checkingUpdate
+                                ? 'Checking...'
+                                : 'Check for Updates',
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
+              ],
               const SizedBox(height: 12),
               Card(
                 child: Padding(
@@ -295,6 +303,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
             ],
+              ),
+            ),
           );
         },
       ),
