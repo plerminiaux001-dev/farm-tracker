@@ -47,6 +47,10 @@ function doPost(e) {
       if (payload.crops && payload.crops.length > 0) {
         var cropSheet = getOrCreateSheet(ss, 'Crops', ['ID', 'Category', 'Vegetable', 'Variety', 'POS Description', 'Sow Method', 'DTM', 'Spacing (in)', 'Updated At']);
         var existingData = cropSheet.getDataRange().getValues();
+        var rawHeaders = existingData.length > 0 ? existingData[0] : [];
+        var normHeaders = rawHeaders.map(function(h) {
+          return String(h).toLowerCase().replace(/[^a-z0-9]/g, '_');
+        });
         var existingNames = {};
         for (var i = 1; i < existingData.length; i++) {
           existingNames[String(existingData[i][1]).toLowerCase() + '_' + String(existingData[i][2]).toLowerCase() + '_' + String(existingData[i][3]).toLowerCase()] = true;
@@ -54,20 +58,42 @@ function doPost(e) {
         payload.crops.forEach(function(c) {
           var key = (c.category || '').toLowerCase() + '_' + (c.vegetable || '').toLowerCase() + '_' + (c.variety || '').toLowerCase();
           if (!existingNames[key]) {
-            cropSheet.appendRow([
-              c.id || Utilities.getUuid(),
-              c.category || '',
-              c.vegetable || '',
-              c.variety || '',
-              c.pos_description || '',
-              c.sow_method || 'indoor',
-              c.dtm || 65,
-              c.spacing_in || 12,
-              new Date()
-            ]);
+            var fullName = c.full_name || c.name || (
+              (c.category ? c.category + ' - ' : '') +
+              (c.vegetable || '') +
+              (c.variety ? ' (' + c.variety + ')' : '')
+            );
+            var fieldMap = {
+              id: c.id || Utilities.getUuid(),
+              category: c.category || '',
+              vegetable: c.vegetable || '',
+              vegetable___crop: c.vegetable || '',
+              variety: c.variety || '',
+              pos_description: c.pos_description || c.variety || '',
+              full_name: fullName,
+              sow_method: c.sow_method || 'indoor',
+              dtm: c.dtm || 65,
+              spacing_in: c.spacing_in || 12,
+              spacing__in_: c.spacing_in || 12,
+              created_date: new Date(),
+              updated_at: new Date()
+            };
+            var row = normHeaders.map(function(h) {
+              return Object.prototype.hasOwnProperty.call(fieldMap, h) ? fieldMap[h] : '';
+            });
+            cropSheet.appendRow(row);
             existingNames[key] = true;
           }
         });
+        var lastRow = cropSheet.getLastRow();
+        var lastCol = cropSheet.getLastColumn();
+        if (lastRow > 2 && lastCol >= 4) {
+          cropSheet.getRange(2, 1, lastRow - 1, lastCol).sort([
+            { column: 2, ascending: true },
+            { column: 3, ascending: true },
+            { column: 4, ascending: true }
+          ]);
+        }
       }
 
       // 2. Sync Plans (Planned vs. Actual)

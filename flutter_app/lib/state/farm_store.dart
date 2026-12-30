@@ -240,6 +240,7 @@ class FarmStore extends ChangeNotifier {
             addedCrops++;
           }
         }
+        if (addedCrops > 0) _sortCrops();
       }
 
       if (result.hasBedsTab) {
@@ -484,8 +485,19 @@ class FarmStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _sortCrops() {
+    _crops.sort((a, b) {
+      final cat = a.category.toLowerCase().compareTo(b.category.toLowerCase());
+      if (cat != 0) return cat;
+      final veg = a.vegetable.toLowerCase().compareTo(b.vegetable.toLowerCase());
+      if (veg != 0) return veg;
+      return a.variety.toLowerCase().compareTo(b.variety.toLowerCase());
+    });
+  }
+
   void addCrop(Crop crop) {
-    _crops.insert(0, crop);
+    _crops.add(crop);
+    _sortCrops();
     _saveLocal();
     notifyListeners();
   }
@@ -494,6 +506,7 @@ class FarmStore extends ChangeNotifier {
     final index = _crops.indexWhere((c) => c.id == updated.id);
     if (index == -1) return;
     _crops[index] = updated;
+    _sortCrops();
     _saveLocal();
     notifyListeners();
   }

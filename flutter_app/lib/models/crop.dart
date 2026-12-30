@@ -55,8 +55,10 @@ class Crop {
   /// replaces non-alphanumerics with `_`, so `Spacing (in)` becomes `spacing__in_`).
   static Crop? fromSheetRow(Map<String, dynamic> row) {
     final category = (row['category'] ?? '').toString().trim();
-    final vegetable = (row['vegetable'] ?? '').toString().trim();
-    final variety = (row['variety'] ?? row['pos_description'] ?? '').toString().trim();
+    final vegetable =
+        (row['vegetable'] ?? row['vegetable___crop'] ?? '').toString().trim();
+    final variety =
+        (row['variety'] ?? row['pos_description'] ?? '').toString().trim();
     if (vegetable.isEmpty && variety.isEmpty) return null;
 
     final rawId = (row['id'] ?? '').toString().trim();
@@ -65,9 +67,12 @@ class Crop {
         : '${category}_${vegetable}_$variety'
             .toLowerCase()
             .replaceAll(RegExp(r'[^a-z0-9]+'), '_');
-    final displayName = [vegetable, variety]
-        .where((s) => s.isNotEmpty)
-        .join(' - ');
+    final rawFullName = (row['full_name'] ?? '').toString().trim();
+    final displayName = rawFullName.isNotEmpty &&
+            !const {'indoor', 'direct', 'both', 'perennial'}
+                .contains(rawFullName.toLowerCase())
+        ? rawFullName
+        : [vegetable, variety].where((s) => s.isNotEmpty).join(' - ');
     final dtmVal = row['dtm'];
     final dtm = dtmVal is num
         ? dtmVal.toInt()
