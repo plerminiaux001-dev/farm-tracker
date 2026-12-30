@@ -51,6 +51,48 @@ class Crop {
     );
   }
 
+  /// Parses a crop row from Google Sheets (`readSheet` lowercases headers and
+  /// replaces non-alphanumerics with `_`, so `Spacing (in)` becomes `spacing__in_`).
+  static Crop? fromSheetRow(Map<String, dynamic> row) {
+    final category = (row['category'] ?? '').toString().trim();
+    final vegetable = (row['vegetable'] ?? '').toString().trim();
+    final variety = (row['variety'] ?? row['pos_description'] ?? '').toString().trim();
+    if (vegetable.isEmpty && variety.isEmpty) return null;
+
+    final rawId = (row['id'] ?? '').toString().trim();
+    final id = rawId.isNotEmpty
+        ? rawId
+        : '${category}_${vegetable}_$variety'
+            .toLowerCase()
+            .replaceAll(RegExp(r'[^a-z0-9]+'), '_');
+    final displayName = [vegetable, variety]
+        .where((s) => s.isNotEmpty)
+        .join(' - ');
+    final dtmVal = row['dtm'];
+    final dtm = dtmVal is num
+        ? dtmVal.toInt()
+        : int.tryParse(dtmVal?.toString() ?? '') ?? 60;
+    final spacingVal = row['spacing_in'] ?? row['spacing__in_'] ?? row['spacing'];
+    final spacingIn = spacingVal is num
+        ? spacingVal.toInt()
+        : int.tryParse(spacingVal?.toString() ?? '') ?? 12;
+    final sowMethod = (row['sow_method'] ?? 'direct').toString().trim();
+
+    return Crop(
+      id: id,
+      category: category.isNotEmpty ? category : 'Other',
+      vegetable: vegetable,
+      variety: variety,
+      name: displayName,
+      shortName: variety.isNotEmpty ? variety : vegetable,
+      sowMethod: sowMethod.isNotEmpty ? sowMethod : 'direct',
+      dtm: dtm,
+      spacingIn: spacingIn,
+      rowSpacingIn: 18,
+      frostHardy: false,
+    );
+  }
+
   /// Default rows per bed based on in-row spacing (mirrors web app logic).
   int get defaultRowsPerBed {
     if (spacingIn <= 4) return 3;

@@ -218,6 +218,30 @@ class FarmStore extends ChangeNotifier {
         gasUrl: _gasUrl,
         catalog: _crops,
       );
+
+      var addedCrops = 0;
+      if (result.crops.isNotEmpty) {
+        final existingIds = _crops.map((c) => c.id.toLowerCase()).toSet();
+        final existingKeys = _crops
+            .map((c) =>
+                '${c.category.toLowerCase()}_${c.vegetable.toLowerCase()}_${c.variety.toLowerCase()}')
+            .toSet();
+        for (final remote in result.crops) {
+          final key =
+              '${remote.category.toLowerCase()}_${remote.vegetable.toLowerCase()}_${remote.variety.toLowerCase()}';
+          final hasId = remote.id.isNotEmpty &&
+              existingIds.contains(remote.id.toLowerCase());
+          if (!hasId && !existingKeys.contains(key)) {
+            _crops.insert(0, remote);
+            if (remote.id.isNotEmpty) {
+              existingIds.add(remote.id.toLowerCase());
+            }
+            existingKeys.add(key);
+            addedCrops++;
+          }
+        }
+      }
+
       if (result.hasBedsTab) {
         _beds
           ..clear()
@@ -254,7 +278,8 @@ class FarmStore extends ChangeNotifier {
       }
 
       await _saveLocal();
-      return 'Pulled ${result.plans.length} plans & ${_beds.length} beds from Google Sheets';
+      final cropMsg = addedCrops > 0 ? ', $addedCrops new crops' : '';
+      return 'Pulled ${result.plans.length} plans & ${_beds.length} beds$cropMsg from Google Sheets';
     } catch (e) {
       if (!silent) rethrow;
       return 'Sheets pull skipped: $e';

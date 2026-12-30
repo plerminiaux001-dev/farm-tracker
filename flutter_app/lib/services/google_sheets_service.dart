@@ -8,6 +8,7 @@ import '../models/planting_plan.dart';
 
 class SheetsFetchResult {
   const SheetsFetchResult({
+    required this.crops,
     required this.plans,
     required this.beds,
     required this.hasBedsTab,
@@ -15,6 +16,7 @@ class SheetsFetchResult {
     required this.remoteCropCount,
   });
 
+  final List<Crop> crops;
   final List<PlantingPlan> plans;
   final List<GardenBed> beds;
   final bool hasBedsTab;
@@ -49,10 +51,19 @@ class GoogleSheetsService {
     final rawBeds = (data['beds'] as List<dynamic>?) ?? const [];
     final rawSettings = (data['settings'] as List<dynamic>?) ?? const [];
 
+    final parsedCrops = <Crop>[];
+    for (final item in rawCrops) {
+      if (item is Map<String, dynamic>) {
+        final crop = Crop.fromSheetRow(item);
+        if (crop != null) parsedCrops.add(crop);
+      }
+    }
+    final mergedCatalog = <Crop>[...catalog, ...parsedCrops];
+
     final parsedPlans = <PlantingPlan>[];
     for (final item in rawPlans) {
       if (item is Map<String, dynamic>) {
-        final plan = PlantingPlan.fromSheetRow(item, catalog: catalog);
+        final plan = PlantingPlan.fromSheetRow(item, catalog: mergedCatalog);
         if (plan != null) parsedPlans.add(plan);
       }
     }
@@ -77,6 +88,7 @@ class GoogleSheetsService {
     }
 
     return SheetsFetchResult(
+      crops: parsedCrops,
       plans: parsedPlans,
       beds: parsedBeds,
       hasBedsTab: hasBedsTab,
