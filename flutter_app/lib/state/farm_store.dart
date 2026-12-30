@@ -221,26 +221,33 @@ class FarmStore extends ChangeNotifier {
 
       var addedCrops = 0;
       if (result.crops.isNotEmpty) {
-        final existingIds = _crops.map((c) => c.id.toLowerCase()).toSet();
-        final existingKeys = _crops
-            .map((c) =>
-                '${c.category.toLowerCase()}_${c.vegetable.toLowerCase()}_${c.variety.toLowerCase()}')
-            .toSet();
         for (final remote in result.crops) {
           final key =
               '${remote.category.toLowerCase()}_${remote.vegetable.toLowerCase()}_${remote.variety.toLowerCase()}';
-          final hasId = remote.id.isNotEmpty &&
-              existingIds.contains(remote.id.toLowerCase());
-          if (!hasId && !existingKeys.contains(key)) {
-            _crops.insert(0, remote);
-            if (remote.id.isNotEmpty) {
-              existingIds.add(remote.id.toLowerCase());
-            }
-            existingKeys.add(key);
+          final existingIndex = _crops.indexWhere(
+            (c) =>
+                (remote.id.isNotEmpty &&
+                    c.id.toLowerCase() == remote.id.toLowerCase()) ||
+                '${c.category.toLowerCase()}_${c.vegetable.toLowerCase()}_${c.variety.toLowerCase()}' ==
+                    key,
+          );
+          if (existingIndex == -1) {
+            _crops.add(remote);
             addedCrops++;
+          } else {
+            final local = _crops[existingIndex];
+            if (remote.name.isNotEmpty &&
+                local.name != remote.name &&
+                remote.name.contains('(')) {
+              _crops[existingIndex] = local.copyWith(
+                name: remote.name,
+                category: remote.category,
+                vegetable: remote.vegetable,
+              );
+            }
           }
         }
-        if (addedCrops > 0) _sortCrops();
+        _sortCrops();
       }
 
       if (result.hasBedsTab) {
